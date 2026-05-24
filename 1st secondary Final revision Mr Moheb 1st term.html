@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1st Sec | Mr Moheb Mousa </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Cairo:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at 50% 10%, #0f172a, #020617);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-cairo { font-family: 'Cairo', sans-serif; }
+        .glass {
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .glass-card { transition: all 0.2s ease; }
+        .glass-card:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+        .correct-anim { animation: popSuccess 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .wrong-anim { animation: shakeError 0.4s ease; }
+        @keyframes popSuccess { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        @keyframes shakeError { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } }
+        .animate-fade-in { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 10px; }
+    </style>
+</head>
+<body class="p-2 md:p-6 flex flex-col items-center">
+
+    <!-- Header -->
+    <header class="w-full max-w-6xl glass rounded-2xl p-5 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 relative overflow-hidden ring-1 ring-white/10">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+        <div class="flex items-center gap-4 z-10">
+            <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <i data-lucide="book-open" class="w-7 h-7 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-black tracking-tight text-white">1st Sec | Mr Moheb Mousa</h1>
+                <div class="flex flex-col text-xs text-slate-400 mt-1 font-mono">
+                    <span class="flex items-center gap-1">📞01200621226</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-6 z-10">
+            <div class="text-center">
+                <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Score</p>
+                <p class="text-2xl font-bold text-emerald-400 drop-shadow-sm" id="scoreDisplay">0</p>
+            </div>
+            <div class="text-center">
+                <p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Streak</p>
+                <div class="flex items-center justify-center gap-1 text-amber-400">
+                    <i data-lucide="flame" class="w-4 h-4 fill-amber-400"></i>
+                    <p class="text-2xl font-bold" id="streakDisplay">0</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="w-full max-w-xl flex gap-3 mb-8 z-10">
+        <button onclick="switchTab('quiz')" id="btn-quiz" class="flex-1 py-3 rounded-xl font-bold transition-all bg-indigo-600 shadow-lg shadow-indigo-900/50 text-white ring-1 ring-indigo-400">
+            <i data-lucide="check-square" class="inline w-4 h-4 mr-2 mb-0.5"></i> 150 MCQs
+        </button>
+        <button onclick="switchTab('rewrite')" id="btn-rewrite" class="flex-1 py-3 rounded-xl font-bold transition-all glass text-slate-400 hover:text-white hover:bg-white/5">
+            <i data-lucide="pen-tool" class="inline w-4 h-4 mr-2 mb-0.5"></i> 70 Rewrite
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="w-full max-w-4xl relative z-10 pb-20">
+        
+        <!-- === MCQs Section === -->
+        <section id="section-quiz" class="w-full transition-all duration-300">
+            <div class="glass rounded-2xl p-4 md:p-8 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-slate-800">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 w-0 transition-all duration-500 box-shadow-glow"></div>
+                </div>
+
+                <div id="quiz-container" class="mt-4">
+                    <!-- Dynamic Question Content -->
+                </div>
+
+                <!-- Feedback Card -->
+                <div id="feedback" class="hidden mt-6 p-5 rounded-xl border-l-4 transform transition-all bg-slate-800/50">
+                    <div class="flex items-start gap-4">
+                        <div id="feedback-icon" class="mt-1 p-1 rounded-full bg-slate-700/50"></div>
+                        <div class="w-full">
+                            <h3 class="font-bold text-lg leading-tight mb-2" id="feedback-title"></h3>
+                            <div class="bg-black/20 rounded-lg p-3 space-y-2 border border-white/5">
+                                <div class="flex gap-2">
+                                    <span class="text-xs font-bold text-indigo-400 uppercase tracking-wider shrink-0 mt-0.5">EXP</span>
+                                    <p class="text-sm text-slate-200 leading-relaxed" id="feedback-eng"></p>
+                                </div>
+                                <div class="border-t border-white/5 pt-2 flex gap-2" dir="rtl">
+                                    <span class="text-xs font-bold text-emerald-500 font-cairo shrink-0 mt-0.5">شرح:</span>
+                                    <p class="text-sm text-slate-300 font-cairo leading-relaxed" id="feedback-ar"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 mt-6 hidden" id="action-buttons">
+                    <button id="next-btn" onclick="nextQuestion()" class="flex-1 py-4 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold border border-slate-600 transition-colors flex items-center justify-center gap-2 group">
+                        Next <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- === Rewrite Section === -->
+        <section id="section-rewrite" class="w-full hidden transition-all duration-300">
+            <div class="glass rounded-2xl p-6 md:p-8">
+                <div class="flex items-center gap-3 mb-8 pb-4 border-b border-white/5">
+                    <div class="p-2.5 bg-pink-500/20 rounded-xl text-pink-400 shadow-inner">
+                        <i data-lucide="edit-3" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Grammar & Structure</h2>
+                        <p class="text-xs text-slate-400">70 Challenging Questions covering Units 1-6</p>
+                    </div>
+                </div>
+                <div id="rewrite-container" class="space-y-6"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="fixed bottom-0 w-full glass py-3 text-center text-xs text-slate-500 z-50 backdrop-blur-xl border-t border-white/5">
+        Designed for 1st Secondary | Designed by ♥️ Mr Moheb Mousa
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- 150 MCQs DATA STORE ---
+        const quizData = [
+            // UNIT 1: VOCABULARY
+            { q: "Ancient Egypt is known as one of the oldest human ______.", options: ["civilizations", "languages", "religions", "generations"], correct: 0, exp: "Civilization refers to an advanced stage of human social development.", expAr: "الحضارة هي مرحلة متقدمة من التطور البشري." },
+            { q: "There's an honest ______ who sells clothes and bags.", options: ["host", "archaeologist", "merchant", "historian"], correct: 2, exp: "A merchant is a person who sells goods.", expAr: "التاجر هو شخص يبيع البضائع." },
+            { q: "Many people prefer the quiet life of the countryside over ______ life.", options: ["urban", "ancient", "village", "industrial"], correct: 0, exp: "Urban refers to city life.", expAr: "حضري (Urban) تشير للمدينة." },
+            { q: "We respect our ______ because they built our traditions.", options: ["ancestors", "descendants", "historians", "children"], correct: 0, exp: "Ancestors are the people from whom you are descended.", expAr: "الأسلاف (Ancestors) هم أجدادنا." },
+            { q: "We must protect our ______ for the next generations.", options: ["spices", "heritage", "pollution", "traffic"], correct: 1, exp: "Heritage includes traditions and monuments.", expAr: "التراث (Heritage) يشمل التقاليد والآثار." },
+            { q: "The antonym of the word 'restore' is ______.", options: ["destroy", "fix", "renovate", "save"], correct: 0, exp: "Restore means to fix; destroy is the opposite.", expAr: "يرمم (Restore) عكسها يدمر (Destroy)." },
+            { q: "The synonym of 'gather' is ______.", options: ["collect", "scatter", "separate", "leave"], correct: 0, exp: "Gather = Collect.", expAr: "يجمع (Gather) تساوي (Collect)." },
+            { q: "The synonym of 'ancient' is ______.", options: ["old", "modern", "new", "current"], correct: 0, exp: "Ancient means very old.", expAr: "قديم جداً (Ancient)." },
+            { q: "He didn't have much ______ of American history.", options: ["wisdom", "ignorance", "knowledge", "facts"], correct: 2, exp: "Knowledge means understanding.", expAr: "المعرفة (Knowledge)." },
+            { q: "Bread is made from ______.", options: ["spices", "grain", "medicine", "papyrus"], correct: 1, exp: "Grain (wheat, corn) is used for bread.", expAr: "الحبوب (Grain) تستخدم لصنع الخبز." },
+            { q: "The ______ connects the two cities across the river.", options: ["restoring", "traffic", "bridge", "host"], correct: 2, exp: "A bridge crosses a river.", expAr: "الجسر (Bridge)." },
+            { q: "Tourists looked with ______ at the Pyramids.", options: ["wisdom", "vision", "progress", "admiration"], correct: 3, exp: "Admiration means respect and warm approval.", expAr: "إعجاب (Admiration)." },
+            { q: "A ______ is someone who records past events.", options: ["biologist", "historian", "chemist", "dentist"], correct: 1, exp: "Historian studies history.", expAr: "المؤرخ (Historian)." },
+            { q: "The new invention had a ______ influence on technology.", options: ["significant", "useless", "boring", "minor"], correct: 0, exp: "Significant means important.", expAr: "هام (Significant)." },
+            { q: "A passport is used to prove a person's ______.", options: ["identity", "wisdom", "figure", "culture"], correct: 0, exp: "Identity is who you are.", expAr: "الهوية (Identity)." },
+
+            // UNIT 1: GRAMMAR
+            { q: "I'd rather you ______ out alone late at night.", options: ["don't go", "didn't go", "not to go", "haven't gone"], correct: 1, exp: "I'd rather + Subject + Past Simple.", expAr: "بعد I'd rather وفاعل نستخدم الماضي البسيط." },
+            { q: "I enjoyed seeing the view while the plane ______.", options: ["was landing", "is landing", "landed", "lands"], correct: 0, exp: "While + Past Continuous.", expAr: "قاعدة While يأتي بعدها ماضي مستمر." },
+            { q: "When I went to the workshop, the mechanic ______ my car.", options: ["repaired", "is repairing", "had repaired", "was repairing"], correct: 3, exp: "Past Continuous interrupted by arrival.", expAr: "الحدث كان مستمراً (was repairing)." },
+            { q: "Just as I ______ to school, I saw a policeman.", options: ["was going", "have gone", "going", "am going"], correct: 0, exp: "Just as = While.", expAr: "Just as تعامل معاملة While." },
+            { q: "I met my friends ______ the wedding party.", options: ["while", "when", "during", "since"], correct: 2, exp: "During + Noun.", expAr: "During يأتي بعدها اسم." },
+            { q: "What ______ at 8 p.m. yesterday?", options: ["were you doing", "are you doing", "had you done", "have you done"], correct: 0, exp: "Specific time in past -> Past Continuous.", expAr: "وقت محدد في الماضي -> ماضي مستمر." },
+            { q: "My father used to smoke, but now he ______.", options: ["isn't", "doesn't", "hasn't", "didn't"], correct: 1, exp: "Used to -> But now he doesn't.", expAr: "النفي في الحاضر لعادة ماضية هو doesn't." },
+            { q: "I last watched a film ______ I was 25.", options: ["since", "while", "when", "as"], correct: 2, exp: "When + Past Simple (age).", expAr: "عندما (When) كان عمري كذا." },
+            { q: "While ______ the match, the light went out.", options: ["watching", "watched", "was watching", "watches"], correct: 0, exp: "While without subject -> V-ing.", expAr: "While بدون فاعل يأتي بعدها فعل + ing." },
+            { q: "I ______ to play musical instruments as a child.", options: ["was learnt", "learnt", "have learnt", "was learning"], correct: 1, exp: "Past Simple for finished facts.", expAr: "ماضي بسيط (learnt)." },
+            { q: "While the baby ______, he smiled.", options: ["examining", "was examining", "was being examined", "being examined"], correct: 2, exp: "Passive Past Continuous.", expAr: "مبني للمجهول (بينما كان يُفحص)." },
+            { q: "She is used to ______ early.", options: ["sleep", "sleeping", "slept", "sleeps"], correct: 1, exp: "is used to + V-ing.", expAr: "is used to يأتي بعدها فعل + ing." },
+            { q: "While I was driving, I ______ about the problem.", options: ["was thinking", "thought", "had thought", "am thinking"], correct: 1, exp: "Mental verbs (think) usually Past Simple.", expAr: "أفعال التفكير غالباً لا تأتي في الاستمرار." },
+            { q: "As soon as he saw the fire, he ______ the police.", options: ["called", "was calling", "calling", "calls"], correct: 0, exp: "Sequence of events -> Past Simple.", expAr: "تتابع أحداث (ماضي بسيط)." },
+            { q: "I ______ dinner when you called.", options: ["had", "was having", "have", "am having"], correct: 1, exp: "Action in progress (eating).", expAr: "كنت أتناول العشاء (مستمر)." },
+
+            // UNIT 2: VOCABULARY
+            { q: "Good relationships are built on ______.", options: ["belief", "faith", "trust", "doubt"], correct: 2, exp: "Trust is essential.", expAr: "الثقة (Trust)." },
+            { q: "The storm made the village ______.", options: ["irresistible", "positive", "isolated", "private"], correct: 2, exp: "Isolated means cut off.", expAr: "معزولة (Isolated)." },
+            { q: "She ______ the present in colorful paper.", options: ["cut", "isolate", "tap", "wrapped"], correct: 3, exp: "Wrap means to cover.", expAr: "يغلف (Wrap)." },
+            { q: "The antonym of 'danger' is ______.", options: ["hazard", "safety", "risk", "harm"], correct: 1, exp: "Safety is the opposite.", expAr: "الأمان (Safety)." },
+            { q: "Blood donation is a ______ act.", options: ["required", "necessary", "voluntary", "realized"], correct: 2, exp: "Voluntary = by choice.", expAr: "تطوعي (Voluntary)." },
+            { q: "We must respect ______ property.", options: ["private", "personal", "public", "special"], correct: 2, exp: "Public property (state owned).", expAr: "الممتلكات العامة (Public)." },
+            { q: "He lived in a/an ______ house far away.", options: ["insulated", "covered", "isolated", "resistible"], correct: 2, exp: "Isolated = Remote.", expAr: "منعزل (Isolated)." },
+            { q: "The synonym of 'support' is ______.", options: ["encourage", "neglect", "oppose", "hinder"], correct: 0, exp: "Encourage/Help.", expAr: "يدعم (Support) = يشجع." },
+            { q: "Lifeguards rescue people who might ______.", options: ["sink", "drown", "swim", "float"], correct: 1, exp: "People drown, objects sink.", expAr: "يغرق للأشخاص (Drown)." },
+            { q: "Breaking the ______ leads to prison.", options: ["empathy", "law", "connection", "fear"], correct: 1, exp: "The Law.", expAr: "القانون (Law)." },
+            { q: "She felt ______ for the poor child.", options: ["empathy", "confusion", "silence", "fear"], correct: 0, exp: "Empathy is feeling for others.", expAr: "التعاطف (Empathy)." },
+            { q: "Firefighters put ______ fires.", options: ["on", "out", "off", "in"], correct: 1, exp: "Put out = extinguish.", expAr: "يخمد النار (Put out)." },
+            { q: "A ______ person helps others without pay.", options: ["manager", "volunteer", "baker", "director"], correct: 1, exp: "Volunteer.", expAr: "متطوع (Volunteer)." },
+            { q: "Optimism is the opposite of ______.", options: ["hope", "happiness", "pessimism", "sadness"], correct: 2, exp: "Pessimism.", expAr: "التشاؤم (Pessimism)." },
+            { q: "The smell of the cake was ______.", options: ["irresistible", "bitter", "positive", "bad"], correct: 0, exp: "Irresistible = can't be resisted.", expAr: "لا يقاوم (Irresistible)." },
+
+            // UNIT 2: GRAMMAR
+            { q: "Eman's marks are bad. She ______ study harder.", options: ["needs", "ought", "should", "shouldn't"], correct: 2, exp: "Advice -> should.", expAr: "للنصيحة نستخدم Should." },
+            { q: "You ______ to try this cake.", options: ["should", "must", "ought", "better"], correct: 2, exp: "Ought + to.", expAr: "Ought هي الوحيدة مع to." },
+            { q: "You ______ park here. It's forbidden.", options: ["banned", "forbidden", "prohibited", "mustn't"], correct: 3, exp: "Prohibition -> Mustn't.", expAr: "التحريم (Mustn't)." },
+            { q: "It is a ______ to follow rules.", options: ["necessity", "necessary", "prohibition", "option"], correct: 0, exp: "A necessity (Noun).", expAr: "ضرورة (Necessity)." },
+            { q: "You ______ buy a ticket. It's free.", options: ["mustn't", "don't have to", "should", "must"], correct: 1, exp: "Lack of necessity.", expAr: "عدم الضرورة (don't have to)." },
+            { q: "Drivers ______ stop at red lights.", options: ["should", "must", "shouldn't", "mustn't"], correct: 1, exp: "Law -> Must.", expAr: "القانون (Must)." },
+            { q: "I ______ visit my friend in hospital yesterday.", options: ["had to", "have to", "must", "should"], correct: 0, exp: "Past obligation -> had to.", expAr: "ضرورة في الماضي (had to)." },
+            { q: "You ______ smoke in hospitals.", options: ["should", "must", "mustn't", "needn't"], correct: 2, exp: "Forbidden -> Mustn't.", expAr: "ممنوع (Mustn't)." },
+            { q: "It would be a good idea ______ a lot.", options: ["read", "reading", "to read", "reads"], correct: 2, exp: "Good idea to...", expAr: "فكرة جيدة أن (to read)." },
+            { q: "You ______ better study well.", options: ["would", "should", "had", "could"], correct: 2, exp: "Had better.", expAr: "يجب (Had better)." },
+            { q: "We ______ leave now, we have plenty of time.", options: ["mustn't", "needn't", "can't", "won't"], correct: 1, exp: "Needn't = don't need to.", expAr: "لا داعي (Needn't)." },
+            { q: "He ______ wear a uniform at work.", options: ["has to", "have to", "must", "should"], correct: 0, exp: "External obligation -> has to.", expAr: "إلزام خارجي (has to)." },
+            { q: "You ______ have wasted your time.", options: ["should", "shouldn't", "must", "can"], correct: 1, exp: "Blame -> Shouldn't have.", expAr: "لوم (Shouldn't have)." },
+            { q: "Is it ______ to bring my ID?", options: ["necessity", "necessary", "need", "must"], correct: 1, exp: "Is it necessary (Adj).", expAr: "هل هو ضروري (Necessary)." },
+            { q: "You ______ come and see us.", options: ["must", "have to", "need", "should"], correct: 0, exp: "Warm invitation.", expAr: "دعوة حارة (Must)." },
+
+            // UNIT 3: VOCABULARY
+            { q: "Synonym of 'betray' is ______.", options: ["hide", "face", "deceive", "avoid"], correct: 2, exp: "Betray = Deceive.", expAr: "يخون = يخدع." },
+            { q: "He is a ______ person; you can count on him.", options: ["unreliable", "cautious", "trustworthy", "dishonest"], correct: 2, exp: "Trustworthy.", expAr: "جدير بالثقة." },
+            { q: "Spreading lies can ______ a life.", options: ["protect", "ruin", "support", "lead"], correct: 1, exp: "Ruin = Destroy.", expAr: "يدمر (Ruin)." },
+            { q: "Using strong passwords helps ______ scams.", options: ["avoid", "create", "enjoy", "motivate"], correct: 0, exp: "Avoid scams.", expAr: "يتجنب الاحتيال." },
+            { q: "The opposite of 'honesty' is ______.", options: ["integrity", "deceit", "loyalty", "truth"], correct: 1, exp: "Deceit.", expAr: "الخداع (Deceit)." },
+            { q: "He felt ______ when he fell down.", options: ["proud", "embarrassed", "happy", "confident"], correct: 1, exp: "Embarrassed.", expAr: "محرجة (Embarrassed)." },
+            { q: "A ______ is a false story spread around.", options: ["truth", "rumor", "fact", "law"], correct: 1, exp: "Rumor.", expAr: "شائعة (Rumor)." },
+            { q: "To ______ is to treat someone unfairly for benefit.", options: ["exploit", "help", "support", "guide"], correct: 0, exp: "Exploit.", expAr: "يستغل (Exploit)." },
+            { q: "The antonym of 'fake' is ______.", options: ["false", "artificial", "genuine", "wrong"], correct: 2, exp: "Genuine/Real.", expAr: "أصلي (Genuine)." },
+            { q: "She has a positive ______.", options: ["attitude", "height", "weight", "distance"], correct: 0, exp: "Attitude.", expAr: "موقف/سلوك (Attitude)." },
+            { q: "He told a lie. He was ______.", options: ["honest", "dishonest", "loyal", "true"], correct: 1, exp: "Dishonest.", expAr: "غير أمين." },
+            { q: "Online ______ try to steal money.", options: ["scammers", "helpers", "donors", "friends"], correct: 0, exp: "Scammers.", expAr: "المحتالون." },
+            { q: "I asked him for a ______.", options: ["favor", "flavor", "fever", "fear"], correct: 0, exp: "Favor.", expAr: "خدمة (Favor)." },
+            { q: "The magician used ______.", options: ["truth", "deception", "honesty", "reality"], correct: 1, exp: "Deception/Tricks.", expAr: "خداع (Deception)." },
+            { q: "It is wise to be ______ online.", options: ["careless", "cautious", "blind", "open"], correct: 1, exp: "Cautious.", expAr: "حذر." },
+
+            // UNIT 3: GRAMMAR
+            { q: "If my glasses ______, I can't drive.", options: ["break", "breaks", "broke", "broken"], correct: 0, exp: "Type 1: If + Present (Plural).", expAr: "مضارع بسيط (break)." },
+            { q: "If they found the company, they ______ it.", options: ["will run", "would run", "ran", "running"], correct: 1, exp: "Type 2: If + Past -> Would.", expAr: "الحالة الثانية (would run)." },
+            { q: "If the internet ______ exist, life would be hard.", options: ["didn't", "doesn't", "don't", "won't"], correct: 0, exp: "Type 2 Negative.", expAr: "لو لم يكن (didn't)." },
+            { q: "______ she to work hard, she would succeed.", options: ["Had", "Were", "Unless", "If"], correct: 1, exp: "Were + S + to + Inf.", expAr: "بديل If (Were)." },
+            { q: "Had he ______ early, he would have met us.", options: ["arrived", "arrive", "arrives", "arriving"], correct: 0, exp: "Had + PP (Type 3 inversion).", expAr: "Had + تصريف ثالث." },
+            { q: "If we ______ enough time, we would have won.", options: ["have", "had", "had had", "has"], correct: 2, exp: "Type 3: If + Past Perfect.", expAr: "ماضي تام (had had)." },
+            { q: "______ he rich, he would buy a car.", options: ["If", "Were", "Had", "Unless"], correct: 1, exp: "Were he rich = If he were rich.", expAr: "Were he rich." },
+            { q: "______ he enough money, he would buy it.", options: ["Were", "Had", "If", "Should"], correct: 1, exp: "Had he money = If he had money.", expAr: "Had he money." },
+            { q: "______ you study, you will fail.", options: ["If", "Unless", "In case", "Without"], correct: 1, exp: "Unless = If not.", expAr: "إلا إذا (Unless)." },
+            { q: "If you heat ice, it ______.", options: ["melt", "melts", "melted", "melting"], correct: 1, exp: "Zero Conditional (Fact).", expAr: "الحالة الصفرية (melts)." },
+            { q: "What ______ if you met a lion?", options: ["will you do", "would you do", "did you do", "do you do"], correct: 1, exp: "Type 2 Question.", expAr: "ماذا ستفعل (would you do)." },
+            { q: "If I ______ you, I would study.", options: ["am", "were", "had", "have"], correct: 1, exp: "Advice: If I were you.", expAr: "لو كنت مكانك (were)." },
+            { q: "Should he ______ early, he will meet us.", options: ["arrive", "arrives", "arrived", "arriving"], correct: 0, exp: "Should + Inf (Type 1 inversion).", expAr: "Should + المصدر." },
+            { q: "I would have come if I ______ busy.", options: ["hadn't been", "weren't", "am not", "haven't been"], correct: 0, exp: "Type 3 Negative.", expAr: "لو لم أكن مشغولاً (hadn't been)." },
+            { q: "______ playing well, they lost.", options: ["If", "Unless", "Despite", "Because"], correct: 2, exp: "Despite + V-ing.", expAr: "رغم (Despite)." },
+
+            // UNIT 4: VOCABULARY
+            { q: "Ozone ______ is a big problem.", options: ["increase", "depletion", "growth", "filling"], correct: 1, exp: "Depletion.", expAr: "استنزاف (Depletion)." },
+            { q: "Solar energy is ______.", options: ["renewable", "non-renewable", "harmful", "costly"], correct: 0, exp: "Renewable.", expAr: "متجددة." },
+            { q: "We need to ______ water consumption.", options: ["increase", "reduce", "waste", "expand"], correct: 1, exp: "Reduce.", expAr: "يقلل." },
+            { q: "The antonym of 'improve' is ______.", options: ["worsen", "develop", "better", "enhance"], correct: 0, exp: "Worsen.", expAr: "يسوء." },
+            { q: "We conducted a ______ to get opinions.", options: ["survey", "picnic", "game", "race"], correct: 0, exp: "Survey.", expAr: "استبيان." },
+            { q: "Plastic ______ pollutes the sea.", options: ["waste", "food", "air", "sound"], correct: 0, exp: "Waste.", expAr: "نفايات." },
+            { q: "Solar panels produce ______.", options: ["water", "electricity", "wind", "gas"], correct: 1, exp: "Electricity.", expAr: "كهرباء." },
+            { q: "A 'landfill' is where we put ______.", options: ["treasure", "garbage", "food", "cars"], correct: 1, exp: "Garbage.", expAr: "مكب نفايات." },
+            { q: "Sustainable means ______.", options: ["temporary", "lasting", "short", "bad"], correct: 1, exp: "Lasting/Sustainable.", expAr: "مستدام." },
+            { q: "The company's new ______ is 'Go Green'.", options: ["slogan", "logo", "building", "manager"], correct: 0, exp: "Slogan.", expAr: "شعار لفظي (Slogan)." },
+            { q: "Antonym of 'pollution' is ______.", options: ["dirt", "cleanliness", "contamination", "noise"], correct: 1, exp: "Cleanliness.", expAr: "نظافة." },
+            { q: "We ______ T-shirts after the game.", options: ["swapped", "ate", "drank", "slept"], correct: 0, exp: "Swapped/Exchanged.", expAr: "تبادل." },
+            { q: "Resources like water are ______.", options: ["natural", "fake", "man-made", "bad"], correct: 0, exp: "Natural.", expAr: "طبيعية." },
+            { q: "Global warming causes ice to ______.", options: ["freeze", "melt", "grow", "stay"], correct: 1, exp: "Melt.", expAr: "يذوب." },
+            { q: "The factory ______ goods.", options: ["eats", "manufactures", "drinks", "sleeps"], correct: 1, exp: "Manufactures.", expAr: "يصنع." },
+
+            // UNIT 4: GRAMMAR
+            { q: "I expect ______ the test.", options: ["pass", "to pass", "passing", "passed"], correct: 1, exp: "Expect + to.", expAr: "Expect + to." },
+            { q: "I object to ______ loud music.", options: ["hear", "hearing", "heard", "to hear"], correct: 1, exp: "Object to + V-ing.", expAr: "Object to + ing." },
+            { q: "He suggested ______ to the park.", options: ["go", "to go", "going", "gone"], correct: 2, exp: "Suggest + V-ing.", expAr: "Suggest + ing." },
+            { q: "I remember ______ the door. I did it.", options: ["locking", "to lock", "lock", "locked"], correct: 0, exp: "Remember + ing (Past action).", expAr: "تذكر أنه فعل (ing)." },
+            { q: "Don't forget ______ the bread.", options: ["buying", "to buy", "buy", "bought"], correct: 1, exp: "Forget + to (Future task).", expAr: "لا تنس أن تشتري (to buy)." },
+            { q: "He admitted ______ the money.", options: ["steal", "to steal", "stealing", "stole"], correct: 2, exp: "Admit + V-ing.", expAr: "Admit + ing." },
+            { q: "I stopped ______ a newspaper.", options: ["buying", "to buy", "buy", "bought"], correct: 1, exp: "Stopped in order to buy.", expAr: "توقف لكي يشتري." },
+            { q: "I regret ______ the car. It's bad.", options: ["buying", "to buy", "buy", "bought"], correct: 0, exp: "Regret + ing (Past mistake).", expAr: "ندم على الشراء (buying)." },
+            { q: "I regret ______ you that you failed.", options: ["telling", "to tell", "tell", "told"], correct: 1, exp: "Regret + to (Bad news now).", expAr: "يؤسفني أن أخبرك (to tell)." },
+            { q: "She promised ______ me.", options: ["help", "to help", "helping", "helped"], correct: 1, exp: "Promise + to.", expAr: "Promise + to." },
+            { q: "I look forward to ______ you.", options: ["see", "seeing", "saw", "seen"], correct: 1, exp: "Look forward to + V-ing.", expAr: "Look forward to + ing." },
+            { q: "It's no good ______ him.", options: ["ask", "to ask", "asking", "asked"], correct: 2, exp: "It's no good + V-ing.", expAr: "لا فائدة من (asking)." },
+            { q: "She decided ______ the job.", options: ["take", "to take", "taking", "taken"], correct: 1, exp: "Decide + to.", expAr: "Decide + to." },
+            { q: "I'd prefer ______ tea.", options: ["drink", "to drink", "drinking", "drank"], correct: 1, exp: "Would prefer + to.", expAr: "Would prefer + to." },
+            { q: "Do you mind ______ the window?", options: ["open", "opening", "to open", "opened"], correct: 1, exp: "Mind + V-ing.", expAr: "Mind + ing." },
+
+            // UNIT 5: VOCABULARY
+            { q: "Soha is ______ in English.", options: ["fluent", "slow", "bad", "silent"], correct: 0, exp: "Fluent.", expAr: "طلاقة (Fluent)." },
+            { q: "Antonym of 'international' is ______.", options: ["global", "world", "local", "foreign"], correct: 2, exp: "Local.", expAr: "محلي (Local)." },
+            { q: "We need ______ of different opinions.", options: ["tolerance", "hate", "anger", "fight"], correct: 0, exp: "Tolerance.", expAr: "تسامح." },
+            { q: "Synonym of 'improve' is ______.", options: ["decline", "enhance", "damage", "ruin"], correct: 1, exp: "Enhance.", expAr: "يحسن/يعزز." },
+            { q: "A ______ speaks two languages.", options: ["monolingual", "bilingual", "silent", "deaf"], correct: 1, exp: "Bilingual.", expAr: "ثنائي اللغة." },
+            { q: "Don't ______ to ask for help.", options: ["hesitate", "jump", "run", "sleep"], correct: 0, exp: "Hesitate.", expAr: "تتردد." },
+            { q: "His ______ is to learn English.", options: ["goal", "fear", "hate", "loss"], correct: 0, exp: "Goal.", expAr: "هدف." },
+            { q: "She ______ works on her project.", options: ["consistently", "rarely", "never", "badly"], correct: 0, exp: "Consistently.", expAr: "باستمرار/بثبات." },
+            { q: "Traveling expands your ______.", options: ["horizons", "room", "car", "shoes"], correct: 0, exp: "Horizons.", expAr: "آفاق." },
+            { q: "He speaks with a foreign ______.", options: ["accent", "color", "shape", "size"], correct: 0, exp: "Accent.", expAr: "لهجة." },
+            { q: "She wants a ______ in medicine.", options: ["career", "car", "pet", "toy"], correct: 0, exp: "Career.", expAr: "مهنة." },
+            { q: "The mother was ______ about her son.", options: ["happy", "anxious", "glad", "cold"], correct: 1, exp: "Anxious = Worried.", expAr: "قلق." },
+            { q: "I can't ______ the new words.", options: ["memorize", "eat", "drink", "walk"], correct: 0, exp: "Memorize.", expAr: "يحفظ." },
+            { q: "Synonym of 'fast' is ______.", options: ["slow", "rapid", "quiet", "calm"], correct: 1, exp: "Rapid.", expAr: "سريع." },
+            { q: "Antonym of 'promote' is ______.", options: ["hinder", "help", "support", "aid"], correct: 0, exp: "Hinder.", expAr: "يعيق." },
+
+            // UNIT 5: GRAMMAR
+            { q: "One of the boys ______ absent.", options: ["are", "is", "were", "have"], correct: 1, exp: "One of... -> Singular.", expAr: "واحد من (مفرد)." },
+            { q: "Ten minutes ______ enough.", options: ["is", "are", "were", "have"], correct: 0, exp: "Time periods -> Singular.", expAr: "الفترات الزمنية مفرد." },
+            { q: "Athletics ______ my favorite sport.", options: ["is", "are", "were", "have"], correct: 0, exp: "Sports ending in 's' -> Singular.", expAr: "الرياضات مفرد." },
+            { q: "There ______ a lot of rubbish.", options: ["is", "are", "were", "have"], correct: 0, exp: "Rubbish is uncountable.", expAr: "القمامة لا تعد." },
+            { q: "How ______ coffee do you drink?", options: ["many", "much", "few", "a lot"], correct: 1, exp: "Coffee is uncountable.", expAr: "Much." },
+            { q: "I have ______ friends.", options: ["a little", "much", "a few", "little"], correct: 2, exp: "Friends are countable.", expAr: "A few." },
+            { q: "We have ______ money.", options: ["many", "few", "hardly any", "a"], correct: 2, exp: "Money is uncountable.", expAr: "Hardly any (تقريباً لا يوجد)." },
+            { q: "She has ______ patience.", options: ["many", "little", "few", "a"], correct: 1, exp: "Patience is uncountable.", expAr: "Little." },
+            { q: "Would you like ______ tea?", options: ["some", "any", "a", "many"], correct: 0, exp: "Offer -> Some.", expAr: "العرض (Some)." },
+            { q: "I don't have ______ money.", options: ["some", "much", "many", "few"], correct: 1, exp: "Negative uncountable.", expAr: "Much." },
+            { q: "The police ______ coming.", options: ["is", "are", "was", "has"], correct: 1, exp: "Police is plural.", expAr: "الشرطة جمع (Are)." },
+            { q: "The news ______ bad.", options: ["was", "were", "are", "have"], correct: 0, exp: "News is singular.", expAr: "الأخبار مفرد (Was)." },
+            { q: "Three days ______ not long.", options: ["is", "are", "were", "have"], correct: 0, exp: "Time period.", expAr: "Is." },
+            { q: "Can I have ______ water?", options: ["a", "an", "some", "any"], correct: 2, exp: "Request -> Some.", expAr: "الطلب (Some)." },
+            { q: "There are ______ books on the shelf.", options: ["much", "a little", "a lot of", "any"], correct: 2, exp: "Countable affirmative.", expAr: "A lot of." },
+
+            // UNIT 6: VOCABULARY & GRAMMAR (ARTICLES)
+            { q: "Mahmoud went to a school. ______ school was big.", options: ["A", "An", "The", "No article"], correct: 2, exp: "Second mention.", expAr: "ذكر ثانٍ (The)." },
+            { q: "This is ______ first time.", options: ["a", "an", "the", "no article"], correct: 2, exp: "Ordinal number.", expAr: "عدد ترتيبي (The)." },
+            { q: "He is ______ teacher.", options: ["a", "an", "the", "no article"], correct: 0, exp: "Job.", expAr: "وظيفة (a)." },
+            { q: "My house is near ______ Nile.", options: ["a", "an", "the", "no article"], correct: 2, exp: "Rivers.", expAr: "الأنهار (The)." },
+            { q: "I like ______ computer games.", options: ["a", "an", "the", "no article"], correct: 3, exp: "General plural.", expAr: "جمع عام (بدون أداة)." },
+            { q: "France is ______ European country.", options: ["a", "an", "the", "no article"], correct: 0, exp: "Starts with 'y' sound.", expAr: "صوت ساكن (a)." },
+            { q: "The rich should help ______ poor.", options: ["a", "an", "the", "no article"], correct: 2, exp: "The + Adj = Group.", expAr: "فئة من الناس." },
+            { q: "I went to ______ school to meet the headmaster.", options: ["a", "an", "the", "no article"], correct: 2, exp: "Visit for other purpose.", expAr: "زيارة (The)." },
+            { q: "Antonym of 'modern' is ______.", options: ["new", "ancient", "recent", "fresh"], correct: 1, exp: "Ancient.", expAr: "قديم." },
+            { q: "Job ______ look for work.", options: ["seekers", "makers", "owners", "haters"], correct: 0, exp: "Job seekers.", expAr: "باحثون عن عمل." },
+            { q: "He works in the sales ______.", options: ["department", "apartment", "part", "art"], correct: 0, exp: "Department.", expAr: "قسم." },
+            { q: "Your digital ______ is what you leave online.", options: ["foot", "footprint", "shoe", "mark"], correct: 1, exp: "Footprint.", expAr: "بصمة رقمية." },
+            { q: "The ______ market is competitive.", options: ["job", "fish", "play", "fun"], correct: 0, exp: "Job market.", expAr: "سوق العمل." },
+            { q: "We need a ______ solution.", options: ["generic", "creative", "boring", "old"], correct: 1, exp: "Creative.", expAr: "مبدع." },
+            { q: "He is a ______; he gives advice.", options: ["mentor", "student", "baby", "enemy"], correct: 0, exp: "Mentor.", expAr: "موجه/ناصح." },
+
+            // TRANSLATION SKILLS (English to Arabic)
+            { q: "Translate: 'Technology is a double-edged weapon.'", options: ["التكنولوجيا سلاح ذو حدين.", "التكنولوجيا سلاح فاسد.", "التكنولوجيا مفيدة فقط.", "التكنولوجيا ضارة فقط."], correct: 0, exp: "Double-edged weapon = سلاح ذو حدين.", expAr: "Double-edged weapon." },
+            { q: "Translate: 'We must protect our heritage.'", options: ["يجب أن نبيع تراثنا.", "يجب أن نحمي تراثنا.", "يجب أن ننسى تراثنا.", "يجب أن ندمر تراثنا."], correct: 1, exp: "Protect = نحمي, Heritage = تراث.", expAr: "Protect our heritage." },
+            { q: "Translate: 'Health is wealth.'", options: ["الصحة هي الثروة.", "المال هو الصحة.", "الصحة ليست مهمة.", "الثروة أفضل من الصحة."], correct: 0, exp: "Common proverb.", expAr: "الصحة ثروة." },
+            { q: "Translate: 'Hard work leads to success.'", options: ["العمل الجاد يؤدي للفشل.", "الكسل يؤدي للنجاح.", "العمل الجاد يؤدي للنجاح.", "النجاح لا يحتاج عمل."], correct: 2, exp: "Leads to = يؤدي إلى.", expAr: "يؤدي للنجاح." },
+            { q: "Translate: 'Reading broadens the mind.'", options: ["القراءة تضيق العقل.", "القراءة توسع المدارك.", "القراءة مملة.", "العقل لا يحتاج قراءة."], correct: 1, exp: "Broadens = توسع.", expAr: "توسع المدارك." },
+
+            // READING COMPREHENSION (General Ideas)
+            { q: "Main idea of 'Water Conservation' text is:", options: ["Water is useless.", "Saving water is essential.", "We should waste water.", "Water is unlimited."], correct: 1, exp: "Conservation means saving.", expAr: "توفير المياه ضروري." },
+            { q: "According to 'Health' text, junk food causes:", options: ["Strength", "Obesity", "Happiness", "Health"], correct: 1, exp: "Junk food -> Obesity.", expAr: "الوجبات السريعة تسبب السمنة." },
+            { q: "The 'Vacuum Cleaner' salesman was:", options: ["Shy", "Confident", "Sad", "Lazy"], correct: 1, exp: "He was very confident.", expAr: "واثق." },
+            { q: "In 'Friends' text, true friends are:", options: ["Common", "Rare", "Bad", "Useless"], correct: 1, exp: "True friends are rare.", expAr: "نادر." },
+            { q: "The 'Great Barrier Reef' is in:", options: ["Egypt", "Australia", "USA", "UK"], correct: 1, exp: "Australia.", expAr: "أستراليا." }
+        ];
+
+        const rewriteData = [
+            // UNIT 1
+            { q: "It was my habit to sleep early. (used)", key: "used to", target: "I used to sleep early" },
+            { q: "He used to watch TV in the evening. (no longer)", key: "no longer", target: "He no longer watches TV in the evening" },
+            { q: "Amal had a habit of drinking soda a lot. (used)", key: "used to", target: "Amal used to drink soda a lot" },
+            { q: "We used to fly kites when we were young. (habit)", key: "habit", target: "It was our habit to fly kites when we were young" },
+            { q: "In the past, people used horses to travel. (were)", key: "were used", target: "Horses were used to travel in the past" },
+            { q: "My brother was studying when he heard a cry. (While)", key: "While", target: "While my brother was studying he heard a cry" },
+            { q: "An hour ago, I went to the club. (last)", key: "last", target: "I last went to the club an hour ago" },
+            { q: "We watched TV and my brother read a story at that time. (While)", key: "While", target: "We were watching TV while my brother was reading a story" },
+            { q: "When I saw Ali in the street, I waved to him. (On)", key: "On", target: "On seeing Ali in the street I waved to him" },
+            { q: "He was watching a movie, and he fell asleep. (When)", key: "When", target: "When he was watching a movie he fell asleep" },
+            { q: "Esraa rang me during my sleep. (While)", key: "While", target: "While I was sleeping Esraa rang me" },
+            { q: "On seeing the police, the thief ran away. (When)", key: "When", target: "When the thief saw the police he ran away" },
+            { q: "While he was visiting Sharm, he swam daily. (During)", key: "During", target: "During his visit to Sharm he swam daily" },
+            { q: "Wael doesn't watch football matches any longer. (used)", key: "used to", target: "Wael used to watch football matches" },
+            { q: "I was given a reward for getting full marks. (me)", key: "gave", target: "They gave me a reward for getting full marks" },
+
+            // UNIT 2
+            { q: "It's important to study hard for the final exam. (should)", key: "should", target: "You should study hard for the final exam" },
+            { q: "Wearing a helmet is required when riding a motorcycle. (must)", key: "must", target: "Riders must wear a helmet when riding a motorcycle" },
+            { q: "It's against the law to drive without a license. (mustn't)", key: "mustn't", target: "You mustn't drive without a license" },
+            { q: "It's obligatory for students to wear a uniform. (have to)", key: "have to", target: "Students have to wear a uniform" },
+            { q: "It's not safe to walk too much in the sun. (shouldn't)", key: "shouldn't", target: "You shouldn't walk too much in the sun" },
+            { q: "It is not necessary to get up early tomorrow. (have to)", key: "don't have to", target: "You don't have to get up early tomorrow" },
+            { q: "You don't have to pay to go into the museum. (necessary)", key: "not necessary", target: "It is not necessary to pay to go into the museum" },
+            { q: "It was necessary for us to show our ID. (had to)", key: "had to", target: "We had to show our ID" },
+            { q: "It wasn't necessary for her to attend the meeting. (have to)", key: "didn't have to", target: "She didn't have to attend the meeting" },
+            { q: "You should learn about your country's history. (idea)", key: "good idea", target: "It is a good idea to learn about your country's history" },
+            { q: "I advise you to complete your work. (should)", key: "should", target: "You should complete your work" },
+            { q: "It's necessary for you to brush your teeth. (must)", key: "must", target: "You must brush your teeth" },
+            { q: "Taking photos isn't allowed here. (mustn't)", key: "mustn't", target: "You mustn't take photos here" },
+            { q: "You should help with the housework. (better)", key: "had better", target: "You had better help with the housework" },
+            { q: "Parking here is banned. (allowed)", key: "not allowed", target: "You are not allowed to park here" },
+
+            // UNIT 3
+            { q: "I advise you to find another job. (If)", key: "If I were you", target: "If I were you I would find another job" },
+            { q: "Without playing well, they wouldn't win. (Unless)", key: "Unless", target: "Unless they played well they wouldn't win" },
+            { q: "If you come early, you will meet my brother. (coming)", key: "In case of", target: "In case of coming early you will meet my brother" },
+            { q: "He is poor, so he can't buy a house. (If)", key: "If", target: "If he weren't poor he could buy a house" },
+            { q: "Practice hard to win the match. (If)", key: "If", target: "If you practice hard you will win the match" },
+            { q: "She eats too much food, so she is fat. (Unless)", key: "Unless", target: "Unless she ate too much food she wouldn't be fat" },
+            { q: "If he stole the money, he would go to prison. (Were)", key: "Were", target: "Were he to steal the money he would go to prison" },
+            { q: "If she studied hard, she would get high marks. (Had)", key: "Had", target: "Had she studied hard she would have got high marks" },
+            { q: "But for his help, I wouldn't get high marks. (If)", key: "If", target: "If it weren't for his help I wouldn't get high marks" },
+            { q: "The more you study, the better marks you get. (If)", key: "If", target: "If you study more you will get better marks" },
+            { q: "He can't go to the party as he doesn't have time. (If)", key: "If", target: "If he had time he could go to the party" },
+            { q: "I'm too poor to buy that book. (If)", key: "If", target: "If I weren't poor I would buy that book" },
+            { q: "If Mai hadn't got up late, she wouldn't have missed the train. (Unless)", key: "Unless", target: "Unless Mai had got up late she wouldn't have missed the train" },
+            { q: "Because my father drove me, I arrived on time. (If)", key: "If", target: "If my father hadn't driven me I wouldn't have arrived on time" },
+            { q: "Hurry up or you will miss the bus. (Unless)", key: "Unless", target: "Unless you hurry up you will miss the bus" },
+            { q: "If he hadn't come early, he wouldn't have entered. (Without)", key: "Without", target: "Without coming early he wouldn't have entered" },
+            { q: "Unless she was clever, she would get low marks. (But for)", key: "But for", target: "But for being clever she would get low marks" },
+            { q: "If he has enough time, he will watch the match. (Should)", key: "Should", target: "Should he have enough time he will watch the match" },
+            { q: "If he worked hard, he would succeed. (Were)", key: "Were", target: "Were he to work hard he would succeed" },
+            { q: "Take your umbrella, in case it rains. (If)", key: "If", target: "Take your umbrella if it rains" },
+
+            // UNIT 4
+            { q: "He mustn't repeat those mistakes. (avoid)", key: "avoid", target: "He must avoid repeating those mistakes" },
+            { q: "I'm looking forward to joining the Faculty. (hope)", key: "hope to", target: "I hope to join the Faculty" },
+            { q: "I didn't remember that I turned off the lights. (forgot)", key: "forgot", target: "I forgot turning off the lights" },
+            { q: "Can you bring me that book? (mind)", key: "Would you mind", target: "Would you mind bringing me that book" },
+            { q: "Alaa will help me carry my luggage. (promised)", key: "promised", target: "Alaa promised to help me carry my luggage" },
+            { q: "Eman said she wouldn't eat anything. (refused)", key: "refused", target: "Eman refused to eat anything" },
+            { q: "Sara felt sorry that she failed the exam. (regretted)", key: "regretted", target: "Sara regretted failing the exam" },
+            { q: "Mona made a nice cheesecake. (finished)", key: "finished", target: "Mona finished making a nice cheesecake" },
+            { q: "Ali avoided answering because he was busy. (didn't want)", key: "didn't want", target: "Ali didn't want to answer because he was busy" },
+            { q: "You shouldn't criticize your friends so much. (stop)", key: "stop", target: "You should stop criticizing your friends so much" },
+            { q: "Ali succeeded in solving the problem. (managed)", key: "managed", target: "Ali managed to solve the problem" },
+            { q: "My brother said that he broke the vase. (breaking)", key: "admitted", target: "My brother admitted breaking the vase" },
+            { q: "She enjoys reading novels. (likes)", key: "likes to", target: "She likes to read novels" },
+            { q: "He refused to answer the question. (answering)", key: "objected", target: "He objected to answering the question" },
+            { q: "I'd rather speak to him in person. (prefer)", key: "prefer", target: "I prefer speaking to him in person" },
+            { q: "Why don't we go to the park? (suggest)", key: "suggest", target: "I suggest going to the park" },
+            { q: "The thief said that he had stolen the jewellery. (admitted)", key: "admitted", target: "The thief admitted stealing the jewellery" },
+            { q: "He didn't want to come to the meeting. (refused)", key: "refused", target: "He refused to come to the meeting" },
+            { q: "It's not a good idea to smoke cigarettes. (avoid)", key: "avoid", target: "You should avoid smoking cigarettes" },
+            { q: "You aren't allowed to smoke here. (Smoking)", key: "Smoking", target: "Smoking is not allowed here" },
+
+            // UNIT 5
+            { q: "There is not much time for this exercise. (little)", key: "little", target: "There is little time for this exercise" },
+            { q: "We have hardly any money to travel. (little)", key: "little", target: "We have very little money to travel" },
+            { q: "What is the number of students? (many)", key: "How many", target: "How many students are there" },
+            { q: "How many hours do you need? (much)", key: "How much", target: "How much time do you need" },
+            { q: "How many kilos of rice are there? (is)", key: "How much", target: "How much rice is there" },
+            { q: "I don't have much cheese. (little)", key: "little", target: "I have little cheese" },
+            { q: "How much coffee do you drink? (many)", key: "How many", target: "How many cups of coffee do you drink" },
+            { q: "How many bars of chocolate do you eat? (much)", key: "How much", target: "How much chocolate do you eat" },
+            { q: "I have no money to help you. (any)", key: "don't have any", target: "I don't have any money to help you" },
+            { q: "There isn't much food in the kitchen. (little)", key: "a little", target: "There is a little food in the kitchen" },
+            { q: "How often do you go to the club? (times)", key: "How many times", target: "How many times do you go to the club" },
+            { q: "How much did you pay for the suit? (pounds)", key: "How many pounds", target: "How many pounds did you pay for the suit" },
+            { q: "There are many slices of meat. (much)", key: "much", target: "There is much meat" },
+            { q: "Can I have some tea? (a)", key: "a cup", target: "Can I have a cup of tea" },
+            { q: "I heard some good news. (The)", key: "The news", target: "The news I heard was good" },
+
+            // UNIT 6
+            { q: "The needy should be supported. (people)", key: "Needy people", target: "Needy people should be supported" },
+            { q: "She saw a nice mobile phone. (The)", key: "The", target: "The mobile phone she saw was nice" },
+            { q: "Nada bought a dress. It was amazing. (an)", key: "an amazing", target: "Nada bought an amazing dress" },
+            { q: "We should help those who are poor. (The)", key: "The poor", target: "We should help the poor" },
+            { q: "No man is as tall as our neighbor. (the)", key: "the tallest", target: "Our neighbor is the tallest man" },
+            { q: "France is a country in Europe. (European)", key: "European", target: "France is a European country" },
+            { q: "The accident I saw was terrible. (a)", key: "a terrible", target: "I saw a terrible accident" },
+            { q: "No mountain is taller than Everest. (The)", key: "The", target: "The Everest is the tallest mountain" },
+            { q: "Samy ate an apple. It was delicious. (a)", key: "a delicious", target: "Samy ate a delicious apple" },
+            { q: "I like helping poor people. (The)", key: "The poor", target: "I like helping the poor" }
+        ];
+
+        // --- APP LOGIC ---
+        let currentQIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let isAnswered = false;
+
+        window.onload = () => {
+            lucide.createIcons();
+            renderQuestion();
+            renderRewrite();
+        }
+
+        function triggerConfetti() {
+            confetti({ particleCount: 50, spread: 60, origin: { x: 0.1, y: 0.8 }, colors: ['#34d399', '#f472b6'] });
+            confetti({ particleCount: 50, spread: 60, origin: { x: 0.9, y: 0.8 }, colors: ['#fbbf24', '#818cf8'] });
+        }
+
+        function switchTab(tab) {
+            const quizSec = document.getElementById('section-quiz');
+            const rwSec = document.getElementById('section-rewrite');
+            const btnQuiz = document.getElementById('btn-quiz');
+            const btnRw = document.getElementById('btn-rewrite');
+
+            if (tab === 'quiz') {
+                quizSec.classList.remove('hidden');
+                rwSec.classList.add('hidden');
+                btnQuiz.className = "flex-1 py-3 rounded-xl font-bold transition-all bg-indigo-600 shadow-lg text-white ring-1 ring-indigo-400";
+                btnRw.className = "flex-1 py-3 rounded-xl font-bold transition-all glass text-slate-400 hover:text-white";
+            } else {
+                quizSec.classList.add('hidden');
+                rwSec.classList.remove('hidden');
+                btnRw.className = "flex-1 py-3 rounded-xl font-bold transition-all bg-pink-600 shadow-lg text-white ring-1 ring-pink-400";
+                btnQuiz.className = "flex-1 py-3 rounded-xl font-bold transition-all glass text-slate-400 hover:text-white";
+            }
+        }
+
+        function renderQuestion() {
+            const container = document.getElementById('quiz-container');
+            const data = quizData[currentQIndex];
+            
+            isAnswered = false;
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('action-buttons').classList.add('hidden');
+            document.getElementById('progressBar').style.width = `${((currentQIndex + 1) / quizData.length) * 100}%`;
+
+            let html = `
+                <div class="mb-6 animate-fade-in">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-[10px] font-black text-indigo-300 bg-indigo-950/80 px-2 py-1 rounded tracking-widest">Q ${currentQIndex + 1} / ${quizData.length}</span>
+                    </div>
+                    <h2 class="text-lg md:text-xl font-bold leading-relaxed text-white">${data.q}</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            `;
+            data.options.forEach((opt, idx) => {
+                html += `
+                    <button onclick="checkAnswer(${idx})" id="opt-${idx}" 
+                        class="glass-card text-left p-4 rounded-xl border border-white/5 hover:bg-white/10 flex items-center group relative overflow-hidden">
+                        <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center mr-3 text-sm font-bold text-slate-300 group-hover:bg-indigo-500 group-hover:text-white transition-colors z-10">
+                            ${String.fromCharCode(65+idx)}
+                        </div>
+                        <span class="text-slate-200 font-medium z-10">${opt}</span>
+                    </button>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const qData = quizData[currentQIndex];
+            const correctIndex = qData.correct;
+            const feedback = document.getElementById('feedback');
+            
+            document.getElementById('feedback-eng').innerText = qData.exp;
+            document.getElementById('feedback-ar').innerText = qData.expAr;
+
+            if (selectedIndex === correctIndex) {
+                document.getElementById(`opt-${selectedIndex}`).classList.add('bg-emerald-500/20', 'border-emerald-500', 'correct-anim');
+                score += 10;
+                streak++;
+                triggerConfetti();
+                document.getElementById('feedback-title').innerHTML = `<span class="text-emerald-400">Correct!</span>`;
+                feedback.classList.add('bg-emerald-950/40', 'border-emerald-500');
+            } else {
+                document.getElementById(`opt-${selectedIndex}`).classList.add('bg-rose-500/20', 'border-rose-500', 'wrong-anim');
+                document.getElementById(`opt-${correctIndex}`).classList.add('bg-emerald-500/10', 'border-emerald-500/50');
+                streak = 0;
+                document.getElementById('feedback-title').innerHTML = `<span class="text-rose-400">Correct: ${qData.options[correctIndex]}</span>`;
+                feedback.classList.add('bg-rose-950/40', 'border-rose-500');
+            }
+
+            document.getElementById('scoreDisplay').innerText = score;
+            document.getElementById('streakDisplay').innerText = streak;
+            feedback.classList.remove('hidden');
+            document.getElementById('action-buttons').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < quizData.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                const container = document.getElementById('quiz-container');
+                container.innerHTML = `
+                    <div class="text-center py-12 animate-fade-in">
+                        <h2 class="text-3xl font-black mb-2 text-white">🎉 Ultimate Revision Complete!</h2>
+                        <p class="text-slate-400 mb-8">Final Score: <span class="text-emerald-400 font-bold">${score}</span> / ${quizData.length * 10}</p>
+                        <button onclick="location.reload()" class="px-8 py-3 bg-indigo-600 rounded-full font-bold">Restart Bank</button>
+                    </div>
+                `;
+                document.getElementById('feedback').classList.add('hidden');
+                document.getElementById('action-buttons').classList.add('hidden');
+                triggerConfetti();
+            }
+        }
+
+        function renderRewrite() {
+            const container = document.getElementById('rewrite-container');
+            let html = '';
+            rewriteData.forEach((item, idx) => {
+                html += `
+                    <div class="glass p-5 rounded-2xl border border-white/5 relative group">
+                        <div class="mb-4">
+                            <span class="text-[10px] text-pink-400 font-mono mb-1 block uppercase">Q ${idx + 1}</span>
+                            <p class="font-bold text-lg text-white">${item.q}</p>
+                            <div class="mt-2 text-xs font-mono bg-slate-800/80 px-2 py-1 rounded text-slate-300 inline-block">
+                                Keyword: <span class="text-pink-400 font-bold">${item.key}</span>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="rw-input-${idx}" placeholder="Type here..." class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-pink-500 focus:outline-none">
+                            <button onclick="checkRewrite(${idx})" class="absolute right-2 top-2 p-1.5 bg-pink-600 hover:bg-pink-500 rounded-lg text-white">
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div id="rw-feedback-${idx}" class="hidden mt-3 text-sm p-3 rounded-xl"></div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function checkRewrite(idx) {
+            const input = document.getElementById(`rw-input-${idx}`).value;
+            const feedbackBox = document.getElementById(`rw-feedback-${idx}`);
+            const data = rewriteData[idx];
+            
+            const cleanInput = input.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().replace(/\s+/g, ' ');
+            const cleanTarget = data.target.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().replace(/\s+/g, ' ');
+
+            feedbackBox.classList.remove('hidden');
+            
+            if (cleanInput === cleanTarget || (cleanInput.includes(data.key.toLowerCase()) && cleanInput.length > 10)) {
+                feedbackBox.className = "mt-3 text-sm p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300";
+                feedbackBox.innerHTML = `Excellent! Accepted.`;
+                triggerConfetti();
+            } else {
+                feedbackBox.className = "mt-3 text-sm p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300";
+                feedbackBox.innerHTML = `Suggested: "${data.target}"`;
+            }
+        }
+    </script>
+</body>
+</html>
+
+
